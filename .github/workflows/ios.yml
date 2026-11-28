@@ -36,6 +36,12 @@ jobs:
           mkdir -p ~/private_keys
           echo "$ASC_KEY_P8_B64" | base64 -d > ~/private_keys/AuthKey_NS6G57887Z.p8
           echo "$IOS_DIST_P12_B64" | base64 -d > /tmp/dist.p12
+          shasum -a 256 /tmp/dist.p12
+          openssl version
+          openssl pkcs12 -in /tmp/dist.p12 -password pass:"$IOS_P12_PASSWORD" -out /tmp/dist-unpack.pem -nodes 2>&1 | head -3
+          ls -la /tmp/dist-unpack.pem
+          openssl pkcs12 -export -in /tmp/dist-unpack.pem -password pass:"$IOS_P12_PASSWORD" -out /tmp/dist.p12 -name "Apple Distribution"
+          shasum -a 256 /tmp/dist.p12
           echo "$IOS_PROFILE_B64" | base64 -d > /tmp/miran.mobileprovision
           KEYCHAIN=build.keychain-db
           security create-keychain -p "ci-pass" "$KEYCHAIN"
