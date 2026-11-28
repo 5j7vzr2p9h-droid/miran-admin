@@ -29,6 +29,10 @@ enum AuthStore {
         if let d = try? JSONEncoder().encode(a) { UserDefaults.standard.set(d, forKey: key) }
     }
     static func clear() { UserDefaults.standard.removeObject(forKey: key) }
+    static func clearWebSession() {
+        let types: Set<String> = [WKWebsiteDataTypeLocalStorage, WKWebsiteDataTypeIndexedDB]
+        WKWebsiteDataStore.default().removeData(ofTypes: types, modifiedSince: .distantPast) {}
+    }
 }
 
 // MARK: - Identity Toolkit REST
@@ -198,11 +202,13 @@ struct MiranAdminApp: App {
                         withAnimation { phase = .web }
                     } skip: {
                         AuthStore.clear()
+                        AuthStore.clearWebSession()
                         withAnimation { phase = .login }
                     }
                 case .web:
                     WebScreen {
                         AuthStore.clear()
+                        AuthStore.clearWebSession()
                         withAnimation { phase = .login }
                     }
                 }
@@ -551,6 +557,7 @@ struct WebScreen: View {
                 PasswordChangeCard()
                 Button {
                     AuthStore.clear()
+                    AuthStore.clearWebSession()
                     showNotif = false
                     onLogout()
                 } label: {
