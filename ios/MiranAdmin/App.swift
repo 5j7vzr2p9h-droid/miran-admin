@@ -30,7 +30,7 @@ enum AuthStore {
     }
     static func clear() { UserDefaults.standard.removeObject(forKey: key) }
     static func clearWebSession() {
-        let types: Set<String> = [WKWebsiteDataTypeLocalStorage, WKWebsiteDataTypeIndexedDB]
+        let types: Set<String> = [WKWebsiteDataTypeLocalStorage, WKWebsiteDataTypeIndexedDBDatabases]
         WKWebsiteDataStore.default().removeData(ofTypes: types, modifiedSince: .distantPast) {}
     }
 }
