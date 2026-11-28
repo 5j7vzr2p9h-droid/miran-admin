@@ -48,7 +48,7 @@ targets:
         Release:
           CODE_SIGN_STYLE: Manual
           CODE_SIGN_IDENTITY: iPhone Distribution
-          PROVISIONING_PROFILE_SPECIFIER: 1a34c123-af01-42b8-994c-f83c57ff6fe6
+          PROVISIONING_PROFILE_SPECIFIER: 6727055d-d46e-4acc-95b3-962b84a787e4
     dependencies:
       - package: Firebase
         product: FirebaseMessaging
