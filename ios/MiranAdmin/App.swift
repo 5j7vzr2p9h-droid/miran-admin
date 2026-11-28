@@ -152,6 +152,19 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         Messaging.messaging().apnsToken = deviceToken
     }
 
+    func applicationDidBecomeActive(_ application: UIApplication) {
+        // Self-heal: if permission was granted (in-app card or iOS Settings)
+        // make sure APNs registration is alive so FCM can mint a token; the
+        // messaging delegate then writes it to miran_push_tokens. This is a
+        // no-op-cost call when registration is already current.
+        UNUserNotificationCenter.current().getNotificationSettings { s in
+            guard s.authorizationStatus == .authorized
+                    || s.authorizationStatus == .provisional
+                    || s.authorizationStatus == .ephemeral else { return }
+            DispatchQueue.main.async { application.registerForRemoteNotifications() }
+        }
+    }
+
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {}
 
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
@@ -416,9 +429,15 @@ struct LoginView: View {
                             let settings = await UNUserNotificationCenter.current().notificationSettings()
                             if settings.authorizationStatus == .authorized
                                 || settings.authorizationStatus == .provisional
-                                || settings.authorizationStatus == .ephemeral,
-                               let t = Messaging.messaging().fcmToken {
-                                await PushRegistrar.register(fcmToken: t)
+                                || settings.authorizationStatus == .ephemeral {
+                                if let t = Messaging.messaging().fcmToken {
+                                    await PushRegistrar.register(fcmToken: t)
+                                } else {
+                                    // Permission granted (e.g. via Settings) but
+                                    // APNs was never registered: start it; the
+                                    // messaging delegate writes the token on arrival.
+                                    await MainActor.run { UIApplication.shared.registerForRemoteNotifications() }
+                                }
                             }
                             await MainActor.run { busy = false; onSuccess() }
                         } catch {
